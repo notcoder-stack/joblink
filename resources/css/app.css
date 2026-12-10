@@ -43,3 +43,39 @@ header :focus-visible {
     outline: 2px solid var(--color-store-accent);
     outline-offset: 3px;
 }
+
+.job-home {
+    color-scheme: light;
+}
+
+.job-home nav {
+    color: #172942;
+    border-color: #dce4ef;
+}
+
+.job-home nav a:not(.text-white),
+.job-home nav summary {
+    color: #174ea6;
+}
+
+.job-home nav summary:hover,
+.job-home nav details a:hover,
+.job-home nav details button:hover {
+    background-color: #eff4fb;
+}
+
+.job-home :focus-visible {
+    outline: 2px solid #194fa8;
+    outline-offset: 3px;
+}
+
+.job-search-field:hover,
+.job-search-field:focus-within {
+    border-radius: 0.5rem;
+    outline: 2px solid #194fa8;
+    outline-offset: -2px;
+}
+
+.job-search-field input:focus-visible {
+    outline: none;
+}

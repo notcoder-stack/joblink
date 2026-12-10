@@ -38,6 +38,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'unreadNotifications' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
             'auth' => [
                 'user' => $request->user(),
             ],

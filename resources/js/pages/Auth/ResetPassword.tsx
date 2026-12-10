@@ -56,7 +56,7 @@ export default function ResetPassword({
                         {(errors.email || errors.token) && (
                             <Link
                                 href={request.url()}
-                                className="block text-sm font-medium text-indigo-600 hover:text-indigo-500"
+                                className="block text-sm font-medium text-[#174ea6] hover:text-[#123771]"
                             >
                                 Request a new reset link
                             </Link>
@@ -64,7 +64,7 @@ export default function ResetPassword({
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full rounded-lg bg-[#194fa8] px-4 py-2.5 font-semibold text-white transition hover:bg-[#123771] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {processing
                                 ? 'Resetting password...'

@@ -1,19 +1,13 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { logout } from '@/routes';
 
 const shortcuts = [
-    [
-        'Saved jobs',
-        'M6 2h12a2 2 0 0 1 2 2v17a1 1 0 0 1-1.5.86L12 18l-6.5 3.86A1 1 0 0 1 4 21V4a2 2 0 0 1 2-2Z',
-    ],
     ['Messages', 'M2 3h20v15H8l-5 5v-5H2zm4 5v2h12V8zm0 4v2h8v-2z'],
-    [
-        'Notifications',
-        'M12 2a2 2 0 0 1 2 2c4 1 5 4 5 8v4l2 2v1H3v-1l2-2v-4c0-4 1-7 5-8a2 2 0 0 1 2-2zm-3 19h6a3 3 0 0 1-6 0z',
-    ],
 ];
 
 export default function SignedInNavbar() {
+    const { unreadNotifications } = usePage().props;
+    const activeInbox = usePage().url.split('?')[0] === '/notifications';
     return (
         <nav
             aria-label="Main navigation"
@@ -31,6 +25,11 @@ export default function SignedInNavbar() {
                 </span>
             </div>
             <div className="flex flex-wrap items-center gap-1 sm:gap-6">
+                <a href="/my-jobs" aria-label="Saved jobs" title="Saved jobs" className="grid size-10 place-items-center rounded hover:bg-blue-50">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-6">
+                        <path d="M6 2h12a2 2 0 0 1 2 2v17a1 1 0 0 1-1.5.86L12 18l-6.5 3.86A1 1 0 0 1 4 21V4a2 2 0 0 1 2-2Z" />
+                    </svg>
+                </a>
                 {shortcuts.map(([label, path]) => (
                     <button
                         key={label}
@@ -50,6 +49,10 @@ export default function SignedInNavbar() {
                         </svg>
                     </button>
                 ))}
+                <Link href="/notifications" aria-current={activeInbox ? 'page' : undefined} aria-label={`Notifications, ${unreadNotifications} unread`} title="Notifications" className="relative grid size-10 place-items-center rounded hover:bg-blue-50 aria-[current=page]:border-b-2 aria-[current=page]:border-[#194fa8]">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-6"><path d="M12 2a2 2 0 0 1 2 2c4 1 5 4 5 8v4l2 2v1H3v-1l2-2v-4c0-4 1-7 5-8a2 2 0 0 1 2-2zm-3 19h6a3 3 0 0 1-6 0z"/></svg>
+                    {unreadNotifications > 0 && <span className="absolute right-0 top-0 rounded-full bg-[#194fa8] px-1 text-xs text-white">{unreadNotifications}</span>}
+                </Link>
                 <details className="relative">
                     <summary
                         aria-label="Account options"
@@ -81,13 +84,12 @@ export default function SignedInNavbar() {
                         </Link>
                     </div>
                 </details>
-                <span
-                    aria-disabled="true"
-                    title="Job posting is unavailable"
+                <a
+                    href="/employers"
                     className="border-l border-neutral-300 pl-3 sm:pl-7"
                 >
                     Employers / Post Job
-                </span>
+                </a>
             </div>
         </nav>
     );

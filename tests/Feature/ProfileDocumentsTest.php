@@ -32,6 +32,18 @@ class ProfileDocumentsTest extends TestCase
         Storage::fake('local');
         $user = User::factory()->create();
         $this->actingAs($user);
+        $this->post('/profile/resume', [
+            'resume' => UploadedFile::fake()->createWithContent(
+                'large-cv.pdf',
+                "%PDF-1.4\n".str_repeat('x', 3 * 1024 * 1024),
+            ),
+        ])->assertSessionHasNoErrors();
+        $this->post('/profile/resume', [
+            'resume' => UploadedFile::fake()->createWithContent(
+                'oversized-cv.pdf',
+                "%PDF-1.4\n".str_repeat('x', 6 * 1024 * 1024),
+            ),
+        ])->assertSessionHasErrors('resume');
         foreach (['first', 'second'] as $content) {
             $this->post('/profile/resume', ['resume' => UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.4\n".$content)])
                 ->assertSessionHasNoErrors()->assertRedirectToRoute('profile');

@@ -49,7 +49,7 @@ class ProfileController extends Controller
 
     public function uploadResume(Request $request): RedirectResponse
     {
-        $request->validate(['resume' => ['required', 'file', 'mimes:pdf', 'extensions:pdf', 'max:2048']]);
+        $request->validate(['resume' => ['required', 'file', 'mimes:pdf', 'extensions:pdf', 'max:5120']]);
         $path = $request->file('resume')->store('resumes', 'local');
         abort_if($path === false, 500);
 

@@ -16,13 +16,13 @@ export function PasswordRecoveryLayout({
     return (
         <>
             <Head title={title} />
-            <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-                <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <main className="flex min-h-screen items-center justify-center scheme-light bg-[#eff4fb] px-4 py-10">
+                <section className="w-full max-w-md rounded-2xl border border-[#dce4ef] bg-white p-8 shadow-sm">
                     <div className="mb-8 text-center">
-                        <h1 className="text-2xl font-bold text-slate-900">
+                        <h1 className="text-2xl font-bold text-[#123771]">
                             {title}
                         </h1>
-                        <p className="mt-2 text-sm text-slate-600">
+                        <p className="mt-2 text-sm text-[#506480]">
                             {description}
                         </p>
                     </div>
@@ -30,7 +30,7 @@ export function PasswordRecoveryLayout({
                     <p className="mt-6 text-center text-sm">
                         <Link
                             href={login.url()}
-                            className="font-medium text-indigo-600 hover:text-indigo-500"
+                            className="font-medium text-[#174ea6] hover:text-[#123771]"
                         >
                             Back to sign in
                         </Link>
@@ -54,7 +54,7 @@ export function RecoveryField({ name, label, error, ...props }: FieldProps) {
         <div>
             <label
                 htmlFor={name}
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[#172942]"
             >
                 {label}
             </label>
@@ -65,7 +65,7 @@ export function RecoveryField({ name, label, error, ...props }: FieldProps) {
                 required
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="w-full rounded-lg border border-[#899bb3] px-3.5 py-2.5 text-[#172942] transition outline-none focus:border-[#194fa8] focus:ring-2 focus:ring-blue-100"
             />
             {error && (
                 <p

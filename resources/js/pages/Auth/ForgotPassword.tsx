@@ -12,7 +12,7 @@ export default function ForgotPassword({ status }: { status: string | null }) {
             description="Enter the email address you use for JobLink to request a password reset link."
         >
             {status && (
-                <p role="status" className="mb-5 text-sm text-green-700">
+                <p role="status" className="mb-5 text-sm text-[#174ea6]">
                     {status}
                 </p>
             )}
@@ -31,7 +31,7 @@ export default function ForgotPassword({ status }: { status: string | null }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full rounded-lg bg-[#194fa8] px-4 py-2.5 font-semibold text-white transition hover:bg-[#123771] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {processing ? 'Sending...' : 'Send reset link'}
                         </button>
