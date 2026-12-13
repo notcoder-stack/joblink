@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { logout } from '@/routes';
+import JobLinkLogo from '@/components/JobLinkLogo';
 
 const shortcuts = [
     ['Messages', 'M2 3h20v15H8l-5 5v-5H2zm4 5v2h12V8zm0 4v2h8v-2z'],
@@ -7,22 +8,25 @@ const shortcuts = [
 
 export default function SignedInNavbar() {
     const { unreadNotifications } = usePage().props;
-    const activeInbox = usePage().url.split('?')[0] === '/notifications';
+    const path = usePage().url.split('?')[0];
+    const activeInbox = path === '/notifications';
     return (
         <nav
             aria-label="Main navigation"
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-neutral-200 bg-white px-4 py-3 text-neutral-800 sm:min-h-20 sm:flex-nowrap sm:px-6"
         >
             <div className="flex items-center gap-5 sm:gap-8">
-                <Link href="/" className="hover:underline">
+                <JobLinkLogo />
+                <Link href="/" aria-current={path === '/' ? 'page' : undefined} className="hover:underline">
                     Home
                 </Link>
-                <span
-                    aria-disabled="true"
-                    title="Company reviews are unavailable"
+                <Link
+                    href="/rate-us"
+                    aria-current={path === '/rate-us' ? 'page' : undefined}
+                    className="whitespace-nowrap hover:underline aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:underline-offset-8"
                 >
-                    Contact Us
-                </span>
+                    Rate us
+                </Link>
             </div>
             <div className="flex flex-wrap items-center gap-1 sm:gap-6">
                 <a href="/my-jobs" aria-label="Saved jobs" title="Saved jobs" className="grid size-10 place-items-center rounded hover:bg-blue-50">

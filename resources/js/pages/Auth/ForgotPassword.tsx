@@ -9,7 +9,7 @@ export default function ForgotPassword({ status }: { status: string | null }) {
     return (
         <PasswordRecoveryLayout
             title="Forgot password?"
-            description="Enter the email address you use for JobLink to request a password reset link."
+            description="Enter the email address you use for JobLink.ma to request a password reset link."
         >
             {status && (
                 <p role="status" className="mb-5 text-sm text-[#174ea6]">

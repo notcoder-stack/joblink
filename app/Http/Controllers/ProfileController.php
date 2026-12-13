@@ -20,7 +20,7 @@ class ProfileController extends Controller
         $path = $user->getAttribute('resume_path');
 
         return inertia('Profile', [
-            'preferences' => $user->only(['job_titles', 'monthly_pay', 'commute_minutes', 'job_types', 'relocation', 'available_now']),
+            'preferences' => $user->searchPreferences() + $user->only(['job_titles', 'job_types', 'available_now']),
             'jobTypes' => self::JOB_TYPES,
             'resume' => $path && Storage::disk('local')->exists($path) ? [
                 'name' => $user->getAttribute('resume_name') ?? 'resume.pdf',
@@ -32,10 +32,17 @@ class ProfileController extends Controller
 
     public function preferences(Request $request): RedirectResponse
     {
+        // Accept submissions from older monthly-only profile forms.
+        if ($request->has('monthly_pay')) {
+            $request->merge(['minimum_pay' => $request->input('monthly_pay'), 'pay_period' => 'month']);
+        }
         $data = $request->validate([
             'job_titles' => ['sometimes', 'array', 'list', 'max:20'],
             'job_titles.*' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
-            'monthly_pay' => ['nullable', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
+            'minimum_pay' => ['nullable', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
+            'pay_period' => ['required_with:minimum_pay', Rule::in(['hour', 'day', 'week', 'month', 'year'])],
+            'city' => ['nullable', 'string', 'max:255'],
+            'remote_preference' => ['sometimes', 'required', Rule::in(['all', 'local', 'remote'])],
             'commute_minutes' => ['nullable', 'integer', 'between:0,1440'],
             'job_types' => ['sometimes', 'array', 'list', 'max:8'],
             'job_types.*' => ['required', 'string', Rule::in(self::JOB_TYPES), 'distinct'],
@@ -43,6 +50,10 @@ class ProfileController extends Controller
             'available_now' => ['sometimes', 'boolean'],
         ]);
         $request->user()->forceFill($data)->save();
+
+        if ($request->input('from') === 'home') {
+            return to_route('home', $request->only('q', 'location'));
+        }
 
         return to_route('profile');
     }

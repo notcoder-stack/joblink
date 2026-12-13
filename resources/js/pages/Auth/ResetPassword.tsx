@@ -15,7 +15,7 @@ export default function ResetPassword({
     return (
         <PasswordRecoveryLayout
             title="Reset password"
-            description="Choose a new password for your JobLink account."
+            description="Choose a new password for your JobLink.ma account."
         >
             <Form
                 {...update.form()}

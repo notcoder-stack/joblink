@@ -25,7 +25,7 @@ class ApplicationViewController extends Controller
     public function revokeKey(Request $request)
     {
         DB::table('employer_profiles')->where('user_id', $request->user()->id)->update(['view_token_hash' => null]);
-        return redirect()->route('recruiter.settings')->with('status', 'Integration key revoked.');
+        return redirect()->route('recruiter.settings', ['tab' => 'communications'])->with('status', 'Integration key revoked.');
     }
 
     public function confirm(Request $request)

@@ -27,7 +27,7 @@ export default function Login({ status }: { status: string | null }) {
                             Welcome back
                         </h1>
                         <p className="mt-2 text-sm text-[#506480]">
-                            Sign in to continue to JobLink
+                            Sign in to continue to JobLink.ma
                         </p>
                     </div>
 

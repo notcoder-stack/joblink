@@ -6,5 +6,5 @@
     <input readonly value="{{ $token }}" autocomplete="off">
 </label>
 <p>You can replace or revoke the key in Employer settings.</p>
-<a href="{{ route('recruiter.settings') }}">Return to Employer settings</a>
+<a href="{{ route('recruiter.settings', ['tab' => 'communications']) }}">Return to Communications</a>
 @endsection

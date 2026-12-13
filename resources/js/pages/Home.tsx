@@ -1,153 +1,433 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 import CandidateLayout from '@/components/CandidateLayout';
+import SearchPreferences, {
+    JobIcon,
+    PreferenceDialog,
+    type Preferences,
+} from '@/components/SearchPreferences';
 
-import { useState } from 'react';
+type Opening = {
+    id: number;
+    title: string;
+    company: string;
+    location: string;
+    mobility: string;
+    easy_apply: boolean;
+    multiple: boolean;
+    saved: boolean;
+    pay: string | null;
+    minutes: number | null;
+};
+type HomeProps = {
+    jobs: {
+        data: Opening[];
+        next_page_url: string | null;
+        prev_page_url: string | null;
+    };
+    filters: { q: string; location: string };
+    preferences: Preferences | null;
+};
 
-type Opening = { id: number; title: string; company: string; location: string; mobility: string };
-type HomeProps = { jobs: { data: Opening[]; next_page_url: string | null; prev_page_url: string | null }; filters: { q: string; location: string } };
+type Bookmark = {
+    toggle: (job: Opening) => void;
+    pending: number | null;
+};
 
-export default function Welcome({ jobs, filters }: HomeProps) {
+function JobPanel({
+    job,
+    bookmark,
+    mobile = false,
+}: {
+    job: Opening;
+    bookmark: Bookmark;
+    mobile?: boolean;
+}) {
+    const frame = useRef<HTMLIFrameElement>(null);
+    const sync = () =>
+        frame.current?.contentWindow?.postMessage(
+            {
+                type: 'bookmark-state',
+                saved: job.saved,
+                pending: bookmark.pending !== null,
+            },
+            window.location.origin,
+        );
+    useEffect(() => {
+        function receive(event: MessageEvent) {
+            if (
+                event.origin === window.location.origin &&
+                event.source === frame.current?.contentWindow &&
+                event.data === 'toggle-bookmark'
+            ) {
+                bookmark.toggle(job);
+            }
+        }
+        window.addEventListener('message', receive);
+        return () => window.removeEventListener('message', receive);
+    }, [bookmark, job]);
+    useEffect(sync, [job.saved, bookmark.pending]);
+    return (
+        <iframe
+            key={job.id}
+            ref={frame}
+            onLoad={sync}
+            className={
+                mobile
+                    ? 'job-panel mt-3 h-[65dvh] lg:hidden'
+                    : 'job-panel sticky top-4 hidden h-[calc(100dvh-2rem)] lg:block'
+            }
+            src={'/jobs/' + job.id + '?panel=1'}
+            title={'Job details for ' + job.title}
+        />
+    );
+}
+
+function Estimate({
+    job,
+    limit,
+    close,
+}: {
+    job: Opening;
+    limit: number;
+    close: () => void;
+}) {
+    const form = useForm({ minutes: job.minutes?.toString() ?? '' });
+    return (
+        <PreferenceDialog title="Your commute estimate" close={close}>
+            <form
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    form.patch('/jobs/' + job.id + '/commute', {
+                        preserveScroll: true,
+                        onSuccess: close,
+                    });
+                }}
+            >
+                <p className="break-words">
+                    {job.title} · {job.location}
+                </p>
+                <label className="block font-bold">
+                    One-way travel time in minutes
+                    <input
+                        type="number"
+                        min="0"
+                        max="1440"
+                        step="1"
+                        autoFocus
+                        className="pref-input font-normal"
+                        placeholder="e.g. 25"
+                        value={form.data.minutes}
+                        onChange={(event) =>
+                            form.setData('minutes', event.target.value)
+                        }
+                    />
+                </label>
+                <p className="text-sm text-neutral-600">
+                    Your limit is {limit} minutes. This estimate is private.
+                    Leave the field blank to remove it.
+                </p>
+                {form.errors.minutes && (
+                    <p role="alert" className="text-red-700">
+                        {form.errors.minutes}
+                    </p>
+                )}
+                <footer className="flex justify-end">
+                    <button className="job-primary" disabled={form.processing}>
+                        Save estimate
+                    </button>
+                </footer>
+            </form>
+        </PreferenceDialog>
+    );
+}
+
+function JobCard({
+    job,
+    bookmark,
+    active,
+    expanded,
+    select,
+    limit,
+    hide,
+}: {
+    job: Opening;
+    bookmark: Bookmark;
+    active: boolean;
+    expanded: boolean;
+    select: () => void;
+    limit: number | null;
+    hide: () => void;
+}) {
+    const [estimating, setEstimating] = useState(false);
+    return (
+        <li>
+            <article className={'opening-card' + (active ? ' current' : '')}>
+                <button
+                    type="button"
+                    className="opening-description"
+                    aria-current={active || undefined}
+                    onClick={select}
+                >
+                    {(job.easy_apply || job.multiple) && (
+                        <span className="mb-3 flex flex-wrap gap-1.5 text-xs font-bold">
+                            {job.easy_apply && (
+                                <span className="rounded-lg bg-[#edf2ff] px-2.5 py-1 text-[#004ec4]">
+                                    Easily apply
+                                </span>
+                            )}
+                            {job.multiple && (
+                                <span className="rounded-lg bg-[#fceef6] px-2.5 py-1 text-[#a3256a]">
+                                    Multiple openings
+                                </span>
+                            )}
+                        </span>
+                    )}
+                    <span className="block text-lg leading-snug font-bold">
+                        {job.title}
+                    </span>
+                    <span className="mt-3 block text-sm text-[#595959]">
+                        {job.company}
+                    </span>
+                    <span className="block text-sm text-[#595959]">
+                        {job.location}
+                        {job.mobility !== 'On-site' && ' · ' + job.mobility}
+                    </span>
+                    {job.pay && (
+                        <span className="mt-3 inline-block rounded-lg bg-neutral-100 px-2 py-1 text-sm font-semibold">
+                            {job.pay}
+                        </span>
+                    )}
+                </button>
+                <div className="opening-tools">
+                    <button
+                        type="button"
+                        disabled={bookmark.pending !== null}
+                        aria-busy={bookmark.pending === job.id}
+                        aria-pressed={job.saved}
+                        onClick={() => bookmark.toggle(job)}
+                        aria-label={
+                            (job.saved ? 'Unsave ' : 'Save ') + job.title
+                        }
+                        title={job.saved ? 'Unsave job' : 'Save job'}
+                    >
+                        <JobIcon name="save" filled={job.saved} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={hide}
+                        aria-label={'Hide ' + job.title}
+                        title="Hide job"
+                    >
+                        <JobIcon name="hide" />
+                    </button>
+                </div>
+                {limit !== null && job.mobility !== 'Remote' && (
+                    <>
+                        <button
+                            className="mb-4 ml-4 flex items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-semibold text-[#004ec4] hover:bg-blue-50"
+                            onClick={() => setEstimating(true)}
+                        >
+                            <JobIcon name="car" />
+                            {job.minutes === null
+                                ? 'Add commute estimate'
+                                : job.minutes +
+                                  ' min · ' +
+                                  (job.minutes <= limit
+                                      ? 'Within limit'
+                                      : 'Over limit')}
+                        </button>
+                        {estimating && (
+                            <Estimate
+                                job={job}
+                                limit={limit}
+                                close={() => setEstimating(false)}
+                            />
+                        )}
+                    </>
+                )}
+            </article>
+            {expanded && <JobPanel job={job} bookmark={bookmark} mobile />}
+        </li>
+    );
+}
+
+export default function Home({ jobs, filters, preferences }: HomeProps) {
     const { auth } = usePage().props;
     const [selectedId, selectJob] = useState<number>();
-    const selected = jobs.data.find(job => job.id === selectedId) ?? jobs.data[0];
-
+    const [hidden, setHidden] = useState<number[]>([]);
+    const [pending, setPending] = useState<number | null>(null);
+    const [announcement, setAnnouncement] = useState('');
+    const bookmark: Bookmark = {
+        pending,
+        toggle(job) {
+            if (!auth.user) {
+                router.get('/login');
+                return;
+            }
+            if (pending !== null) return;
+            setPending(job.id);
+            router.post(
+                '/my-jobs/' + job.id,
+                {
+                    action: job.saved ? 'unsave' : 'save',
+                    from: 'home',
+                },
+                {
+                    preserveScroll: true,
+                    only: ['jobs'],
+                    onSuccess: () =>
+                        setAnnouncement(
+                            job.saved
+                                ? 'Job removed from saved jobs.'
+                                : 'Job saved.',
+                        ),
+                    onFinish: () => setPending(null),
+                },
+            );
+        },
+    };
+    const visible = jobs.data.filter((job) => !hidden.includes(job.id));
+    const selected = visible.find((job) => job.id === selectedId) ?? visible[0];
+    const searching = !!(filters.q || filters.location);
     return (
-        <CandidateLayout title="Find a Job | JobLink">
-            <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-                <header className="rounded-3xl bg-[#eff4fb] px-4 py-7 text-center sm:px-8 sm:py-10">
-                    <h1 className="mb-6 text-3xl font-bold tracking-tight text-[#123771] sm:text-5xl">
-                        Find your next job
-                    </h1>
+        <CandidateLayout title="Find a Job">
+            <main className="job-feed">
+                <div className="sr-only" role="status">
+                    {announcement}
+                </div>
+                <div className="search-band">
                     <form
                         action="/"
                         method="get"
-                        className="mx-auto max-w-4xl rounded-2xl border border-[#b3c4db] bg-white p-3 shadow-md sm:flex sm:items-center"
+                        role="search"
+                        className="find-jobs"
                     >
-                        <div className="job-search-field flex flex-1 items-center gap-3 px-3 py-3 sm:border-r sm:border-[#dce4ef]">
-                            <svg
-                                aria-hidden="true"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                className="h-5 w-5 shrink-0 text-[#506480]"
-                            >
-                                <circle
-                                    cx="11"
-                                    cy="11"
-                                    r="7"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="m16 16 4 4"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                            <label htmlFor="job-query" className="sr-only">
-                                Job title, keyword, or company
-                            </label>
+                        <label className="job-search-field">
+                            <JobIcon name="search" />
+                            <span className="sr-only">
+                                Job title, keywords, or company
+                            </span>
                             <input
-                                id="job-query"
                                 name="q"
-                                defaultValue={filters.q}
                                 type="search"
-                                placeholder="Job title, keyword, or company"
-                                className="w-full border-0 p-0 text-sm text-[#123771] outline-none placeholder:text-[#506480] focus:ring-0"
+                                defaultValue={filters.q}
+                                placeholder="Job title, keywords, or company"
                             />
-                        </div>
-                        <div className="job-search-field flex flex-1 items-center gap-3 border-t border-[#dce4ef] px-3 py-3 sm:border-t-0 sm:px-5">
-                            <svg
-                                aria-hidden="true"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                className="h-5 w-5 shrink-0 text-[#506480]"
-                            >
-                                <path
-                                    d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinejoin="round"
-                                />
-                                <circle
-                                    cx="12"
-                                    cy="10"
-                                    r="2.5"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                />
-                            </svg>
-                            <label htmlFor="job-location" className="sr-only">
-                                Job location
-                            </label>
+                        </label>
+                        <label className="job-search-field">
+                            <JobIcon name="pin" />
+                            <span className="sr-only">Job location</span>
                             <input
-                                id="job-location"
                                 name="location"
                                 defaultValue={filters.location}
-                                type="text"
-                                placeholder="City, state, or remote"
-                                className="w-full border-0 p-0 text-sm text-[#123771] outline-none placeholder:text-[#506480] focus:ring-0"
+                                placeholder={
+                                    preferences?.city ||
+                                    'City, region, or remote'
+                                }
                             />
-                        </div>
-                        <button
-                            type="submit"
-                            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#194fa8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#123771] sm:mt-0 sm:w-auto"
-                        >
-                            <svg
-                                aria-hidden="true"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                className="h-4 w-4"
-                            >
-                                <circle
-                                    cx="11"
-                                    cy="11"
-                                    r="7"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="m16 16 4 4"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
+                        </label>
+                        <button type="submit" className="job-primary">
                             Find jobs
                         </button>
                     </form>
-                </header>
-                <div className="mt-10 grid items-start gap-5 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-                    <section aria-labelledby="available-jobs">
-                        {auth.user && <p className="mb-2 text-lg font-semibold">Welcome, {auth.user.name}</p>}
-                        <h2 id="available-jobs" className="mb-5 text-3xl font-bold text-[#123771]">Available jobs</h2>
-                        {(filters.q || filters.location) && <Link href="/" className="mb-4 inline-block text-[#174ea6] underline">Clear search</Link>}
-                        {jobs.data.length === 0 && <p>{filters.q || filters.location ? 'No jobs match your search.' : 'No openings are available.'}</p>}
+                </div>
+                <div className="mt-6 grid items-start gap-4 lg:mt-8 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]">
+                    <section className="min-w-0">
+                        <h1 className="mt-2 text-2xl font-bold break-words">
+                            {auth.user
+                                ? 'Welcome, ' +
+                                  auth.user.name
+                                      .trim()
+                                      .split(/\s+/)[0]
+                                      .toUpperCase()
+                                : 'Find your next job'}
+                        </h1>
+                        {preferences && (
+                            <div className="mt-4">
+                                <SearchPreferences
+                                    preferences={preferences}
+                                    filters={filters}
+                                />
+                            </div>
+                        )}
+                        <div className="mt-8 mb-4 flex items-center justify-between gap-4">
+                            <h2 className="text-xl font-bold">
+                                {searching ? 'Search results' : 'Jobs for you'}
+                            </h2>
+                            {searching && (
+                                <Link
+                                    href="/"
+                                    className="text-sm text-[#004ec4] underline"
+                                >
+                                    Clear search
+                                </Link>
+                            )}
+                        </div>
+                        {jobs.data.length === 0 && (
+                            <p className="rounded-2xl bg-white p-5">
+                                {searching ||
+                                (preferences &&
+                                    preferences.remote_preference !== 'all')
+                                    ? 'No matching jobs. Try changing your search or remote preference.'
+                                    : 'No openings are available yet.'}
+                            </p>
+                        )}
                         <ul className="space-y-3">
-                            {jobs.data.map(job => (
-                                <li key={job.id}>
-                                    <button type="button"
-                                        onClick={() => selectJob(job.id)}
-                                        aria-current={selected?.id === job.id ? 'true' : undefined}
-                                        className="block w-full cursor-pointer rounded-2xl border border-[#dce4ef] bg-white p-5 text-left hover:border-[#194fa8] aria-current:border-[#194fa8] aria-current:shadow-md">
-                                        <span className="block break-words text-xl font-bold">{job.title}</span>
-                                        <span className="mt-2 block">{job.company}</span>
-                                        <span className="block text-[#506480]">{job.location} · {job.mobility}</span>
-                                    </button>
-                                    {selectedId === job.id && <iframe className="mt-2 h-[65vh] w-full rounded-2xl border border-[#dce4ef] lg:hidden"
-                                        src={'/jobs/' + job.id + '?panel=1'} title={'Job details for ' + job.title} />}
-                                </li>
-                            ))}
+                            {jobs.data.map((job) =>
+                                hidden.includes(job.id) ? (
+                                    <li
+                                        key={job.id}
+                                        className="flex justify-between rounded-2xl border border-neutral-200 bg-white p-4"
+                                    >
+                                        Job hidden
+                                        <button
+                                            className="font-bold text-[#004ec4]"
+                                            onClick={() =>
+                                                setHidden(
+                                                    hidden.filter(
+                                                        (id) => id !== job.id,
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            Undo
+                                        </button>
+                                    </li>
+                                ) : (
+                                    <JobCard
+                                        key={job.id}
+                                        job={job}
+                                        bookmark={bookmark}
+                                        active={job.id === selected?.id}
+                                        expanded={job.id === selectedId}
+                                        hide={() =>
+                                            setHidden([...hidden, job.id])
+                                        }
+                                        select={() => selectJob(job.id)}
+                                        limit={
+                                            preferences?.commute_minutes ?? null
+                                        }
+                                    />
+                                ),
+                            )}
                         </ul>
-                        <div className="mt-5 flex gap-6 text-[#174ea6]">
-                            {jobs.prev_page_url && <Link href={jobs.prev_page_url}>Previous jobs</Link>}
-                            {jobs.next_page_url && <Link href={jobs.next_page_url}>More jobs →</Link>}
+                        <div className="mt-5 flex gap-6 text-[#004ec4]">
+                            {jobs.prev_page_url && (
+                                <Link href={jobs.prev_page_url}>
+                                    Previous jobs
+                                </Link>
+                            )}
+                            {jobs.next_page_url && (
+                                <Link href={jobs.next_page_url}>
+                                    More jobs →
+                                </Link>
+                            )}
                         </div>
                     </section>
-                    {selected && <div className="sticky top-5 hidden lg:block">
-                        <iframe className="h-[80vh] w-full rounded-2xl border border-[#dce4ef] bg-white"
-                            src={'/jobs/' + selected.id + '?panel=1'} title={'Job details for ' + selected.title} />
-                    </div>}
+                    {selected && (
+                        <JobPanel job={selected} bookmark={bookmark} />
+                    )}
                 </div>
             </main>
         </CandidateLayout>

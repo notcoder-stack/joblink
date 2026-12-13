@@ -1,12 +1,13 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
-type Preferences = {
+import SearchPreferences, {
+    type Preferences as SearchFields,
+} from '@/components/SearchPreferences';
+
+type Preferences = SearchFields & {
     job_titles: string[] | null;
-    monthly_pay: string | number | null;
-    commute_minutes: number | null;
     job_types: string[] | null;
-    relocation: string | null;
     available_now: boolean;
 };
 
@@ -44,7 +45,7 @@ export default function JobPreferences({
         );
     }
     function row(
-        field: Exclude<keyof Preferences, 'available_now'>,
+        field: 'job_titles' | 'job_types',
         label: string,
         value: string | string[] | null,
     ) {
@@ -104,35 +105,13 @@ export default function JobPreferences({
                                     </label>
                                 ))}
                             </fieldset>
-                        ) : field === 'job_titles' ? (
+                        ) : (
                             <label className="block">
                                 One job title per line
                                 <textarea
                                     className={inputClass}
                                     name="value"
                                     defaultValue={p.job_titles?.join('\n')}
-                                />
-                            </label>
-                        ) : (
-                            <label className="block">
-                                {field === 'monthly_pay'
-                                    ? 'Monthly pay in MAD'
-                                    : field === 'commute_minutes'
-                                      ? 'Maximum one-way commute in minutes'
-                                      : 'Relocation preference'}
-                                <input
-                                    name="value"
-                                    className={inputClass}
-                                    type={
-                                        field === 'relocation'
-                                            ? 'text'
-                                            : 'number'
-                                    }
-                                    min="0"
-                                    step={
-                                        field === 'monthly_pay' ? '0.01' : '1'
-                                    }
-                                    defaultValue={p[field] ?? ''}
                                 />
                             </label>
                         )}
@@ -176,30 +155,18 @@ export default function JobPreferences({
     return (
         <div className="mx-auto my-5 max-w-2xl text-left">
             <p className="rounded-2xl bg-blue-50 px-5 py-4 text-sm text-blue-950">
-                Employers can’t see these preferences.
+                Your minimum pay, commute and remote preferences are private.
             </p>
             {row('job_titles', 'Job titles', p.job_titles)}
-            {row(
-                'monthly_pay',
-                'Minimum base pay',
-                p.monthly_pay == null
-                    ? null
-                    : 'MAD ' +
-                          Number(p.monthly_pay).toLocaleString() +
-                          ' per month',
-            )}
-            {row(
-                'commute_minutes',
-                'Commute',
-                p.commute_minutes == null
-                    ? null
-                    : p.commute_minutes + ' minutes each way',
-            )}
+            <h2 className="mb-2 font-semibold">Minimum pay and commute</h2>
+            <SearchPreferences preferences={p} />
             {row('job_types', 'Job types', p.job_types)}
             <p className="mt-7 rounded-2xl bg-blue-50 px-5 py-4 text-sm text-blue-950">
                 Employers can see these preferences on a discoverable profile.
             </p>
-            {row('relocation', 'Relocation', p.relocation)}
+            <p className="mt-3">
+                Relocation · {p.relocation || 'Not specified'}
+            </p>
             <h2 className="font-semibold">Availability</h2>
             <label className="mt-2 flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 p-4">
                 I’m available to start immediately

@@ -22,11 +22,21 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'job_titles', 'monthly_pay', 'commute_minutes', 'job_types', 'resume_path', 'resume_name'])]
+#[Hidden(['password', 'remember_token', 'job_titles', 'minimum_pay', 'pay_period', 'commute_minutes', 'remote_preference', 'job_types', 'resume_path', 'resume_name'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $attributes = [
+        'pay_period' => 'month',
+        'remote_preference' => 'all',
+    ];
+
+    public function searchPreferences(): array
+    {
+        return $this->only(['minimum_pay', 'pay_period', 'city', 'commute_minutes', 'relocation', 'remote_preference']);
+    }
 
     /**
      * Get the attributes that should be cast.

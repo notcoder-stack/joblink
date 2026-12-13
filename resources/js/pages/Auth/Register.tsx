@@ -30,7 +30,7 @@ export default function Register() {
                             Create an account
                         </h1>
                         <p className="mt-2 text-sm text-[#506480]">
-                            Join JobLink and start finding your next
+                            Join JobLink.ma and start finding your next
                             opportunity.
                         </p>
                     </div>

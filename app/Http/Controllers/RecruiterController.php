@@ -13,6 +13,8 @@ class RecruiterController extends Controller
 {
     public const CONTRACTS = ['Freelance', 'Fixed-term (CDD)', 'Permanent (CDI)', 'Part-time', 'Apprenticeship', 'Full-time', 'Temporary', 'Internship'];
     public const STEPS = [1 => 'Job basics', 'Hiring details', 'Pay and benefits', 'Job description', 'Application settings', 'Review your job'];
+    private const NAME_RULES = ['first_name' => 'required|string|max:255', 'last_name' => 'required|string|max:255'];
+    private const PHONE_RULES = ['dial_code' => 'nullable|regex:/^\+[0-9]{1,4}$/', 'phone' => 'nullable|regex:/^[0-9 ()-]{5,25}$/'];
 
     private function profile(Request $request)
     {
@@ -26,15 +28,51 @@ class RecruiterController extends Controller
 
     public function settings(Request $request)
     {
-        return view('recruiter.settings', ['profile' => $this->profile($request)]);
+        if ($request->query('tab') === 'access') {
+            return view('recruiter.access', ['profile' => $this->profile($request)]);
+        }
+
+        return view('recruiter.settings', [
+            'profile' => $this->profile($request),
+            'communications' => $request->query('tab') === 'communications',
+        ]);
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $user = $request->user();
+        $field = $request->input('field');
+        if ($field === 'email') {
+            $data = $request->validate([
+                'current_password' => ['required', 'string', 'current_password'],
+                'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($user)],
+            ]);
+            if ($user->email !== $data['email']) {
+                $user->email = $data['email'];
+                $user->email_verified_at = null;
+                $user->save();
+            }
+        } else {
+            $rules = match ($field) {
+                'name' => self::NAME_RULES,
+                'phone' => self::PHONE_RULES,
+                'role' => ['role' => 'present|nullable|string|max:255'],
+                'hiring_responsibilities' => ['hiring_responsibilities' => 'present|nullable|string|max:1000'],
+                'language' => ['language' => 'required|string|max:60'],
+                default => abort(422),
+            };
+            abort_unless($this->profile($request), 404);
+            DB::table('employer_profiles')->where('user_id', $user->id)->update($request->validate($rules));
+        }
+
+        return redirect()->route('recruiter.settings')->with('status', 'Changes saved.');
     }
 
     public function saveAccount(Request $request)
     {
         $fields = $request->validate([
-            'company' => 'required|string|max:255', 'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255', 'referral' => 'nullable|string|max:100',
-            'dial_code' => 'nullable|regex:/^\+[0-9]{1,4}$/', 'phone' => 'nullable|regex:/^[0-9 ()-]{5,25}$/',
+            'company' => 'required|string|max:255', 'referral' => 'nullable|string|max:100',
+            ...self::NAME_RULES, ...self::PHONE_RULES,
         ]);
         DB::table('employer_profiles')->updateOrInsert(['user_id' => $request->user()->id], $fields);
         return $request->input('return_to') === 'settings'
@@ -54,7 +92,9 @@ class RecruiterController extends Controller
         if (!$profile) {
             return redirect()->route('recruiter.account');
         }
-        return view('recruiter.wizard', ['job' => new JobPosting, 'step' => 1, 'details' => ['company' => $profile->company]]);
+        return view('recruiter.wizard', ['job' => new JobPosting, 'step' => 1, 'details' => [
+            'company' => $profile->company, 'language' => $profile->language,
+        ]]);
     }
 
     private function checkDraft(Request $request, JobPosting $job, int $step): void
@@ -81,7 +121,7 @@ class RecruiterController extends Controller
                 'maximum' => 'exclude_unless:pay_mode,Range|required|numeric|gte:pay|max:999999999',
                 'frequency' => ['exclude_if:pay_mode,Undisclosed','required', Rule::in(['hour','day','week','month','year'])], 'benefits' => 'nullable|string|max:1500'],
             4 => ['description' => 'required|string|min:30|max:20000'],
-            5 => ['method' => ['required', Rule::in(['Email','Website'])], 'application_email' => 'required|email|max:255',
+            5 => ['method' => ['required', Rule::in(['Email','Website'])],
                 'website' => 'exclude_unless:method,Website|required|url:http,https|max:1000', 'resume' => ['required',Rule::in(['Required','Optional'])], 'screening' => 'nullable|string|max:2000'],
         };
     }

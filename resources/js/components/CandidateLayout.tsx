@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { login } from '@/routes';
 import SignedInNavbar from '@/components/SignedInNavbar';
+import JobLinkLogo from '@/components/JobLinkLogo';
 
 export default function CandidateLayout({ title, children }: { title: string; children: ReactNode }) {
     const { auth } = usePage().props;
@@ -15,10 +16,8 @@ export default function CandidateLayout({ title, children }: { title: string; ch
                     className="border-b border-[#dce4ef] bg-white"
                     aria-label="Main navigation"
                 >
-                    <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-                        <a href="/" className="text-xl font-bold text-[#123771]">
-                            JobLink
-                        </a>
+                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+                        <JobLinkLogo />
                         <div className="flex items-center gap-6">
                             <Link
                                 href={login()}

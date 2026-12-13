@@ -1,49 +1,69 @@
 @extends('recruiter.layout')
 @section('title', 'Employer settings')
+@section('width', 'employer-settings')
+@push('styles')
+<link rel="stylesheet" href="{{ asset('employer-settings.css') }}?v={{ filemtime(public_path('employer-settings.css')) }}">
+@endpush
 @section('content')
-<h1>Employer settings</h1>
-@if(session('status'))
-    <p role="status">{{ session('status') }}</p>
-@endif
-<section class="review">
-    <h2>Employer information</h2>
-    <dl>
-        <dt>Contact name</dt>
-        <dd>{{ $profile ? $profile->first_name.' '.$profile->last_name : auth()->user()->name }}</dd>
-        <dt>Account email</dt>
-        <dd>{{ auth()->user()->email }}</dd>
+@php
+    $accountUrl = route('recruiter.account', ['return_to' => 'settings']);
+@endphp
+<header class="account-banner">
+    <h1>Your employer account</h1>
+    <p>Options to manage your personal info and preferences</p>
+</header>
+<div class="account-body">
+    <nav class="account-tabs" aria-label="Employer settings">
+        <a href="{{ route('recruiter.settings') }}" @unless($communications) aria-current="page" @endunless>Profile</a>
+        <a href="{{ route('recruiter.settings', ['tab'=>'communications']) }}" @if($communications) aria-current="page" @endif>Communications</a>
+    </nav>
+    @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
+    @if($communications)
         @if($profile)
-            <dt>Company</dt><dd>{{ $profile->company }}</dd>
-            <dt>Phone number</dt><dd>{{ $profile->phone ? trim($profile->dial_code.' '.$profile->phone) : 'Not provided' }}</dd>
-            <dt>How you heard about JobLink</dt><dd>{{ $profile->referral ?? 'Not provided' }}</dd>
+            @include('recruiter.communications')
+        @else
+            <p><a href="{{ $accountUrl }}">Add employer information</a> to manage application notifications.</p>
         @endif
-    </dl>
-    <a class="button" href="{{ route('recruiter.account', ['return_to' => 'settings']) }}">
-        {{ $profile ? 'Edit employer information' : 'Add employer information' }}
-    </a>
-</section>
-@if($profile)
-<section class="review">
-    <h2>Application view notifications</h2>
-    <p>Connect your application system to notify candidates when your team opens their application.</p>
-    <details><summary>Connection instructions</summary>
-        <p>From your server, send an HTTPS POST to <code>{{ route('application-views.confirm') }}</code> when an application is first viewed. Use <code>Authorization: Bearer YOUR_KEY</code> and <code>Content-Type: application/json</code>.</p>
-        <pre>{"job_id": 123, "candidate_email": "candidate@example.com"}</pre>
-        <p>Use the JobLink job ID shown on your dashboard and the applicant’s JobLink account email. A 204 response confirms receipt, including repeat deliveries. A 409 means there is no matching tracked application yet. Retry after the candidate marks it as applied.</p>
-    </details>
-    @if($profile->view_token_hash)
-        <p>An integration key is active. Replacing it disconnects the old key.</p>
+    @else
+        @php
+            $user = auth()->user();
+            $rows = [
+                'name' => ['Name', $profile ? $profile->first_name.' '.$profile->last_name : $user->name],
+                'email' => ['Email', $user->email, 'Change email address'],
+                'phone' => ['Phone', $profile?->phone ? trim($profile->dial_code.' '.$profile->phone) : 'Not provided', 'Change phone number'],
+                'role' => ['Role', $profile?->role],
+                'hiring_responsibilities' => ['Hiring responsibilities', $profile?->hiring_responsibilities],
+            ];
+        @endphp
+        <section class="account-card">
+            <div class="account-heading">
+                <h2>
+                    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="9" fill="#edf3ff"/>
+                        <circle cx="16" cy="12" r="3.5" fill="currentColor"/>
+                        <path fill="currentColor" d="M9 22v-1c0-5.2 14-5.2 14 0v1q0 1-1 1H10q-1 0-1-1Z"/>
+                    </svg>
+                    Personal info
+                </h2>
+                <a href="{{ $accountUrl }}">{{ $profile ? $profile->company.' · Edit employer information' : 'Add employer information' }}</a>
+            </div>
+            <p>Your name and/or role may be visible to job seekers and other members of your organization.</p>
+            @foreach($rows as $field => $row)
+                @include('recruiter.setting-row')
+            @endforeach
+        </section>
+        <section class="account-card" aria-label="Language">
+            @include('recruiter.setting-row', ['field'=>'language', 'row'=>['Language', $profile?->language ?? 'French']])
+        </section>
+        <script>
+            document.querySelectorAll('[data-editor]').forEach(button => {
+                button.addEventListener('click', () => document.getElementById(button.dataset.editor).showModal());
+            });
+            document.querySelectorAll('.account-editor').forEach(dialog => {
+                dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+                if (dialog.querySelector('[role="alert"]')) dialog.showModal();
+            });
+        </script>
     @endif
-    <div class="actions">
-        <form method="post" action="{{ route('recruiter.key.issue') }}">@csrf
-            <button>{{ $profile->view_token_hash ? 'Replace integration key' : 'Generate integration key' }}</button>
-        </form>
-        @if($profile->view_token_hash)
-        <form method="post" action="{{ route('recruiter.key.revoke') }}">@csrf @method('DELETE')
-            <button>Revoke key</button>
-        </form>
-        @endif
-    </div>
-</section>
-@endif
+</div>
 @endsection

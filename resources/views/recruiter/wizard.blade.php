@@ -34,8 +34,10 @@
 <textarea name="description" id="description" rows="12" minlength="30" maxlength="20000" required aria-describedby="hint">{{ old('description',$details['description'] ?? '') }}</textarea><p id="hint" class="muted">Write at least 30 characters. Preview your formatting before publishing.</p>
 @break
 @case(5)
-@include('recruiter.field',['name'=>'method','label'=>'Application method','options'=>['Email','Website']])
-@include('recruiter.field',['name'=>'application_email','label'=>'Application contact email','type'=>'email','default'=>auth()->user()->email,'required'=>true])
+<label>Application method<select name="method">
+    <option value="Email">Direct application on JobLink</option>
+    <option value="Website" @selected(old('method', $details['method'] ?? '') === 'Website')>Company website</option>
+</select></label>
 <div data-website>@include('recruiter.field',['name'=>'website','label'=>'Application URL','type'=>'url'])</div>
 @include('recruiter.field',['name'=>'resume','label'=>'Candidate resume','options'=>['Required','Optional']])
 @include('recruiter.field',['name'=>'screening','label'=>'Screening questions (optional)','type'=>'textarea'])
@@ -43,7 +45,7 @@
 @case(6)
 @foreach([1=>['title'=>'Job title','company'=>'Company','country'=>'Country','language'=>'Language','location'=>'Location','mobility'=>'Work arrangement'],2=>['contracts'=>'Contract types','duration'=>'Contract duration','openings'=>'Openings','timeline'=>'Hiring timeline'],3=>['pay_mode'=>'Pay display','pay'=>'Amount (MAD)','maximum'=>'Maximum (MAD)','frequency'=>'Pay per','benefits'=>'Benefits'],4=>['description'=>'Description'],5=>['method'=>'Apply via','website'=>'Application URL','application_email'=>'Contact email','resume'=>'Resume','screening'=>'Screening questions']] as $section=>$labels)
 <section class="review"><div class="heading"><h2>{{ $steps[$section] }}</h2><a href="{{ route('recruiter.edit',[$job,$section]) }}">Edit</a></div><dl>@foreach($labels as $key=>$label)
-@if(filled($details[$key] ?? null))<dt>{{ $label }}</dt><dd>{{ is_array($details[$key]) ? implode(', ',$details[$key]) : $details[$key] }}</dd>@endif
+@if(filled($details[$key] ?? null) && $key !== 'application_email')<dt>{{ $label }}</dt><dd>{{ $key === 'method' && $details[$key] === 'Email' ? 'Direct application on JobLink' : (is_array($details[$key]) ? implode(', ',$details[$key]) : $details[$key]) }}</dd>@endif
 @endforeach</dl></section>@endforeach
 @break
 @endswitch

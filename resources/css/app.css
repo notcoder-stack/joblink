@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './job-search.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -44,8 +45,10 @@ header :focus-visible {
     outline-offset: 3px;
 }
 
+:root:has(.job-home),
 .job-home {
-    color-scheme: light;
+    color-scheme: only light;
+    background-color: var(--candidate-background, #fff);
 }
 
 .job-home nav {

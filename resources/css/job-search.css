@@ -1,0 +1,300 @@
+.job-home:has(.job-feed) {
+    color: #162e46;
+    --candidate-background: #f1f6f8;
+    overflow-x: clip;
+}
+.job-home:has(.job-feed) > nav {
+    background: white;
+    border-color: transparent;
+    min-height: 65px;
+}
+.job-home:has(.job-feed) > nav :is(a:not(.text-white), summary) {
+    color: #292929;
+}
+.job-home:has(.job-feed) > nav a[aria-current='page'] {
+    position: relative;
+}
+.job-home:has(.job-feed) > nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -20px;
+    height: 2px;
+    background: #0754cb;
+}
+.job-feed {
+    max-width: 980px;
+    margin: auto;
+    padding: 0 20px 64px;
+}
+.search-band {
+    margin-inline: calc(50% - 50vw);
+    padding: 32px 24px;
+    background:
+        url('../images/joblink-ribbon.svg') center center / auto 100% repeat-x,
+        linear-gradient(108deg, #112c57 5%, #144b70 54%, #086762);
+}
+.job-feed button,
+.search-preferences button,
+.preference-dialog button {
+    cursor: pointer;
+}
+.find-jobs {
+    display: flex;
+    align-items: center;
+    max-width: 840px;
+    margin: auto;
+    background: #fff;
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px #051c3940;
+}
+.find-jobs .job-search-field {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    position: relative;
+}
+.job-search-field + .job-search-field::before {
+    position: absolute;
+    left: -6px;
+    content: '';
+    height: 26px;
+    border-left: 1px solid #ddd;
+}
+.job-search-field input {
+    width: 100%;
+    min-width: 0;
+}
+.job-search-field input::placeholder {
+    color: #767676;
+}
+.job-primary {
+    background: #0053cf;
+    color: white;
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-height: 44px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.job-primary:hover {
+    background: #003e9c;
+}
+.job-primary:disabled {
+    opacity: 0.65;
+}
+.search-preferences {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    text-align: left;
+    color: #2d2d2d;
+}
+.search-preferences > button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 7px 10px;
+    background: #fff;
+    border: 1px solid #e1dfde;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.search-preferences > button.unset {
+    color: #004ec4;
+}
+.search-preferences > button:hover {
+    background: #f4f7ff;
+    border-color: #95afe0;
+}
+.opening-card,
+.job-panel {
+    width: 100%;
+    border: 1px solid #d6d4d2;
+    border-radius: 20px;
+    background: white;
+}
+.opening-card {
+    position: relative;
+}
+.opening-card:hover,
+.opening-card:focus-within {
+    border-color: #004ec4;
+}
+.opening-description {
+    display: block;
+    width: 100%;
+    padding: 16px 58px 20px 16px;
+    overflow-wrap: anywhere;
+    text-align: left;
+    border-radius: inherit;
+}
+.opening-description:hover > .font-bold.text-lg {
+    text-decoration: underline;
+}
+.opening-tools {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    display: grid;
+    gap: 4px;
+}
+.opening-tools :is(a, button) {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+}
+.opening-tools :is(a, button):hover {
+    background: #f3f2f1;
+}
+.opening-tools button[aria-pressed='true'] {
+    background: #e5efff;
+    color: #164caa;
+}
+.opening-tools button[aria-busy='true'] {
+    cursor: progress;
+    opacity: 0.6;
+}
+body:has(.preference-dialog[open]) {
+    overflow: hidden;
+}
+.preference-dialog {
+    margin: auto;
+    width: min(800px, 100% - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 16px 24px;
+    border: 1px solid #e1dfdd;
+    border-radius: 20px;
+    background: white;
+    color: #2d2d2d;
+    text-align: left;
+    font-size: 16px;
+    overscroll-behavior: contain;
+}
+.preference-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+.preference-dialog form {
+    display: grid;
+    gap: 20px;
+    margin-top: 16px;
+}
+.preference-dialog form > * {
+    min-width: 0;
+}
+.pref-input {
+    width: 100%;
+    border: 1px solid #666;
+    border-radius: 12px;
+    margin-top: 5px;
+    min-height: 44px;
+    padding: 9px 12px;
+    background: white;
+    font-weight: 400;
+}
+.pref-input:focus-within {
+    outline: 2px solid #0053cf;
+    outline-offset: -1px;
+}
+.pref-input input:focus-visible {
+    outline: 0;
+}
+.period-choice {
+    background: #f3f2f1;
+    padding: 8px 15px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.period-choice:has(:checked) {
+    border-color: #2d2d2d;
+    background: white;
+}
+.period-choice:has(:focus-visible) {
+    outline: 2px solid #0053cf;
+    outline-offset: 2px;
+}
+.pref-switch {
+    appearance: none;
+    background: #898989;
+    width: 44px;
+    height: 24px;
+    border-radius: 999px;
+    padding: 4px;
+    cursor: pointer;
+}
+.pref-switch::before {
+    display: block;
+    content: '';
+    width: 16px;
+    height: 16px;
+    font-size: 13px;
+    line-height: 16px;
+    text-align: center;
+    border-radius: 50%;
+    background: white;
+}
+.pref-switch:checked {
+    background: #2d2d2d;
+}
+.pref-switch:checked::before {
+    content: '✓';
+    transform: translateX(20px);
+}
+@media (min-width: 1024px) {
+    .opening-card.current {
+        border-color: #5a76ab;
+        box-shadow: 0 0 0 1px #5a76ab;
+    }
+}
+@media (max-width: 800px) {
+    .job-home:has(.job-feed) > nav a[aria-current='page']::after {
+        bottom: -4px;
+    }
+    .job-home:has(.job-feed) > nav {
+        flex-wrap: wrap;
+    }
+}
+@media (max-width: 640px) {
+    .job-feed {
+        padding: 0 14px 36px;
+    }
+    .search-band {
+        padding: 20px 16px;
+        background-size: 610px auto, cover;
+        background-repeat: repeat, no-repeat;
+    }
+    .find-jobs {
+        display: grid;
+        padding: 10px;
+        gap: 4px;
+    }
+    .find-jobs .job-search-field {
+        padding: 10px 8px;
+    }
+    .job-search-field + .job-search-field::before {
+        top: -2px;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: #ddd;
+    }
+    .preference-dialog {
+        width: calc(100% - 20px);
+        padding: 14px 16px;
+    }
+    .preference-dialog form {
+        gap: 16px;
+    }
+    .period-choice {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+}

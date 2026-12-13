@@ -1,6 +1,6 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
-import SignedInNavbar from '@/components/SignedInNavbar';
+import CandidateLayout from '@/components/CandidateLayout';
 
 import JobPreferences, {
     type ProfileDocuments,
@@ -32,10 +32,8 @@ export default function Profile({
         .toUpperCase();
 
     return (
-        <>
-            <SignedInNavbar />
+        <CandidateLayout title="My profile">
             <main className="mx-auto max-w-4xl px-5 py-12 text-center text-neutral-800 sm:py-20">
-                <Head title="My profile" />
                 <div className="relative mx-auto flex size-40 items-center justify-center rounded-full border-4 border-white bg-blue-50 text-5xl font-bold text-blue-700 ring-4 ring-neutral-200 sm:size-44">
                     {user.profile_photo ? (
                         <img
@@ -99,7 +97,10 @@ export default function Profile({
                         type="button"
                         aria-label="Edit contact details"
                         aria-expanded={editing}
-                        onClick={() => setEditing(!editing)}
+                        onClick={() => {
+                            if (!editing) form.setData('city', user.city ?? '');
+                            setEditing(!editing);
+                        }}
                         className="p-1"
                     >
                         <svg
@@ -223,9 +224,9 @@ export default function Profile({
                     href="/"
                     className="text-sm text-blue-700 hover:underline"
                 >
-                    Back to JobLink
+                    Back to JobLink.ma
                 </Link>
             </main>
-        </>
+        </CandidateLayout>
     );
 }

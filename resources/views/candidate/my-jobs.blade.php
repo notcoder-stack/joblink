@@ -9,6 +9,16 @@
 </nav>
 @if(session('message'))<p role="status">{{ session('message') }}</p>@endif
 @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
+@foreach($drafts as $posting)
+    <article class="tracked-job">
+        <div>
+            <span class="job-state">Application draft</span>
+            <h2>{{ $posting->details['title'] }}</h2>
+            <p>{{ $posting->details['company'] }} · {{ $posting->details['location'] ?? '' }}</p>
+        </div>
+        <a class="button" href="{{ route('applications.review', $posting) }}">Continue application</a>
+    </article>
+@endforeach
 @forelse($jobs as $entry)
     @php($details = json_decode($entry->details, true, flags: JSON_THROW_ON_ERROR))
     <article class="tracked-job">
@@ -51,7 +61,12 @@
             <form class="job-options" method="post" action="{{ route('my-jobs.update',$entry->job_posting_id) }}">
                 @csrf
                 @if(!$entry->applied_at)
-                    @if($entry->posting_status === 'published')<button name="action" value="apply">Mark as applied</button>@endif
+                    @if($entry->posting_status === 'published' && $entry->owner_id != $entry->user_id)
+                        @if($details['method'] === 'Website')<button name="action" value="apply">Mark as applied</button>
+                        @else<a href="{{ route('applications.review',$entry->job_posting_id) }}">Review application</a>@endif
+                    @endif
+                @endif
+                @if($entry->bookmarked || !$entry->applied_at)
                     <button name="action" value="unsave">Remove saved job</button>
                 @endif
                 <button name="action" value="{{ $entry->archived ? 'restore' : 'archive' }}">{{ $entry->archived ? 'Restore' : 'Archive' }}</button>
@@ -72,7 +87,7 @@
         </dialog>
     </article>
 @empty
-    <p>No jobs in this list yet.</p><a href="/">Browse jobs</a>
+    @if($drafts->isEmpty())<p>No jobs in this list yet.</p><a href="/">Browse jobs</a>@endif
 @endforelse
 <footer>
     @if($jobs->previousPageUrl())<a href="{{ $jobs->previousPageUrl() }}">Previous</a>@endif
